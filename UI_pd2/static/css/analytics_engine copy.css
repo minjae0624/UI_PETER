@@ -1,0 +1,395 @@
+/* =========================================================
+   Digital Twin – Analytical Engine
+   Modern Analytical Dashboard UI
+   ========================================================= */
+
+/* =========================
+   Design Tokens
+========================= */
+:root{
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --panel-alt: #f1f3f9;
+
+  --text: #1f2937;
+  --muted: #6b7280;
+
+  --border: rgba(15,23,42,0.08);
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+
+  --shadow-sm: 0 2px 6px rgba(0,0,0,0.05);
+  --shadow: 0 8px 24px rgba(15,23,42,0.08);
+  --shadow-lg: 0 16px 40px rgba(15,23,42,0.12);
+
+  --primary: #2563eb;
+  --primary-soft: rgba(37,99,235,0.12);
+
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --info: #2563eb;
+
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+
+/* =========================
+   Base
+========================= */
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+               "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(180deg, #f9fafb, #f3f4f6);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a{ color:inherit; text-decoration:none; }
+button,select,input{ font:inherit; }
+
+/* =========================
+   Header
+========================= */
+.ae-header{
+  padding:22px 32px;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(12px);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.ae-title{
+  margin:0;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+
+.ae-subtitle{
+  margin-top:6px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+/* =========================
+   Filters
+========================= */
+.ae-filters{
+  display:flex;
+  gap:20px;
+  padding:20px 32px;
+  border-bottom:1px solid var(--border);
+  align-items:flex-end;
+  flex-wrap:wrap;
+}
+
+.ae-filter-group{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:160px;
+}
+
+.ae-label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.ae-select{
+  padding:10px 14px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:#fff;
+  transition: all .2s var(--ease);
+}
+
+.ae-select:hover{
+  border-color:var(--primary);
+}
+
+.ae-btn{
+  padding:10px 18px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:#fff;
+  cursor:pointer;
+  transition: all .2s var(--ease);
+}
+
+.ae-btn-primary{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+}
+
+.ae-btn-primary:hover{
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.ae-filter-status{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.ae-status-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--info);
+}
+
+/* =========================
+   Tabs
+========================= */
+.ae-tabs{
+  display:flex;
+  gap:12px;
+  padding:16px 32px;
+  border-bottom:1px solid var(--border);
+}
+
+.ae-tab{
+  padding:8px 18px;
+  border-radius:999px;
+  background:transparent;
+  border:1px solid transparent;
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  transition: all .2s var(--ease);
+}
+
+.ae-tab:hover{
+  background:var(--panel-alt);
+}
+
+.ae-tab.active{
+  background:var(--primary-soft);
+  border-color:var(--primary);
+  color:var(--primary);
+}
+
+/* =========================
+   Main
+========================= */
+.ae-main{
+  padding:28px 32px;
+}
+
+.ae-panel{ display:none; }
+.ae-panel.active{
+  display:block;
+  animation: fadeUp .35s var(--ease);
+}
+
+@keyframes fadeUp{
+  from{ opacity:0; transform: translateY(6px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* =========================
+   Layout
+========================= */
+.ae-grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr;
+  gap:28px;
+}
+
+@media(max-width:1100px){
+  .ae-grid{ grid-template-columns:1fr; }
+}
+
+/* =========================
+   KPI Cards
+========================= */
+.ae-kpis{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+
+.ae-kpi-card{
+  background:var(--panel);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+.ae-kpi-card:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.ae-kpi-card h2{
+  margin:0;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+
+.ae-kpi-value{
+  margin-top:12px;
+  font-size:36px;
+  font-weight:700;
+}
+
+/* =========================
+   Cards
+========================= */
+.ae-card{
+  background:var(--panel);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transition: box-shadow .25s var(--ease);
+}
+
+.ae-card:hover{
+  box-shadow:var(--shadow-lg);
+}
+
+.ae-card-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+}
+
+.ae-card-header h2{
+  margin:0;
+  font-size:15px;
+  font-weight:700;
+}
+
+.ae-card-body{
+  padding:20px;
+}
+
+/* =========================
+   Tables
+========================= */
+.ae-table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.ae-table thead th{
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--muted);
+  padding:12px;
+  border-bottom:1px solid var(--border);
+}
+
+.ae-table tbody td{
+  padding:14px 12px;
+  font-size:13px;
+  border-bottom:1px solid var(--border);
+}
+
+.ae-table tbody tr{
+  transition: background .15s var(--ease);
+}
+
+.ae-table tbody tr:hover{
+  background:var(--panel-alt);
+}
+
+/* =========================
+   Context Grid
+========================= */
+.ae-context-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.ae-context-item{
+  background:var(--panel-alt);
+  padding:16px;
+  border-radius:var(--radius);
+}
+
+.ae-context-label{
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+
+.ae-context-value{
+  margin-top:6px;
+  font-size:16px;
+  font-weight:600;
+}
+
+/* =========================
+   Notes & Metrics
+========================= */
+.ae-note{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:14px;
+  max-width:900px;
+  line-height:1.6;
+}
+
+.ae-metrics{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:20px;
+}
+
+.ae-metric-label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+}
+
+.ae-metric-value{
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* =========================
+   Footer
+========================= */
+.ae-footer{
+  margin-top:40px;
+  padding:20px 32px;
+  font-size:12px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+}
+
+.ae-chart {
+  width: 100%;
+  height: 260px;      /* ← THIS IS THE KEY LINE */
+  min-height: 260px;  /* safety */
+}
+
+.ae-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}

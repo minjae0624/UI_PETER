@@ -1,0 +1,533 @@
+<!-- templates/analytics_engine_static_preview.html
+     Purpose: UI-only preview WITHOUT Flask/Jinja functions and WITHOUT backend APIs.
+     How to use: open this file directly in your browser (or Live Server).
+     Note: paths assume this file is inside /templates and you have /static next to it.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin · Analytical Engine</title>
+
+  <!-- UI-only preview: use relative paths instead of url_for() -->
+  <link rel="stylesheet" href="../static/css/analytics_engine.css">
+
+  <!-- Optional Chart.js for later (not needed for preview) -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
+</head>
+
+<body>
+  <!-- Top Nav / Header -->
+  <header class="ae-header">
+    <div class="ae-header-left">
+      <h1 class="ae-title">Analytical Engine</h1>
+      <p class="ae-subtitle">Digital Twin Evaluation Environment</p>
+    </div>
+
+    <div class="ae-header-right">
+      <!-- UI preview: no Jinja session username -->
+      <div class="ae-user">
+        <span class="ae-user-label">User:</span>
+        <span class="ae-user-name">demo_user</span>
+      </div>
+
+      <div class="ae-actions">
+        <!-- UI-only preview: no Flask routes -->
+        <a class="ae-btn ae-btn-secondary" href="#">Back</a>
+        <a class="ae-btn ae-btn-secondary" href="#">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters Bar -->
+  <section class="ae-filters">
+    <div class="ae-filter-group">
+      <label for="zoneSelect" class="ae-label">Zone</label>
+      <select id="zoneSelect" class="ae-select">
+        <option value="all" selected>All</option>
+        <option value="zone_1">Zone 1</option>
+        <option value="zone_2">Zone 2</option>
+      </select>
+    </div>
+
+    <div class="ae-filter-group">
+      <label for="windowSelect" class="ae-label">Time Window</label>
+      <select id="windowSelect" class="ae-select">
+        <option value="15m">Last 15 min</option>
+        <option value="30m" selected>Last 30 min</option>
+        <option value="60m">Last 60 min</option>
+        <option value="6h">Last 6 hours</option>
+        <option value="24h">Last 24 hours</option>
+      </select>
+    </div>
+
+    <div class="ae-filter-group">
+      <label for="refreshSelect" class="ae-label">Refresh</label>
+      <select id="refreshSelect" class="ae-select">
+        <option value="off" selected>Off</option>
+        <option value="10s">Every 10s</option>
+        <option value="30s">Every 30s</option>
+        <option value="60s">Every 60s</option>
+      </select>
+    </div>
+
+    <div class="ae-filter-group ae-filter-actions">
+      <button id="applyFiltersBtn" class="ae-btn ae-btn-primary" type="button">Apply</button>
+      <button id="exportBtn" class="ae-btn ae-btn-secondary" type="button">Export JSON</button>
+    </div>
+
+    <div class="ae-filter-status">
+      <span class="ae-status-dot" id="dataHealthDot" aria-hidden="true"></span>
+      <span id="dataHealthText">UI preview mode (no backend)</span>
+      <span class="ae-divider">|</span>
+      <span id="lastUpdatedText">Last updated: --</span>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="ae-tabs" aria-label="Analytical Engine Tabs">
+    <button class="ae-tab active" data-tab="dashboard" type="button">Dashboard</button>
+    <button class="ae-tab" data-tab="divergence" type="button">Divergence</button>
+    <button class="ae-tab" data-tab="trend" type="button">Preference Trend</button>
+    <button class="ae-tab" data-tab="anomaly" type="button">Environmental Anomaly</button>
+    <button class="ae-tab" data-tab="freshness" type="button">Freshness & Coverage</button>
+    <button class="ae-tab" data-tab="replay" type="button">Replay</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="ae-main">
+
+    <!-- DASHBOARD TAB -->
+    <section class="ae-panel active" id="tab-dashboard" data-panel="dashboard">
+      <div class="ae-grid">
+
+        <!-- KPI Tiles -->
+        <div class="ae-kpis">
+          <div class="ae-kpi-card" id="kpi-divergence">
+            <div class="ae-kpi-header">
+              <h2>Divergence</h2>
+              <span class="ae-badge warn" id="divergenceLabel">mild</span>
+            </div>
+            <div class="ae-kpi-body">
+              <div class="ae-kpi-value" id="divergenceScore">0.22</div>
+              <div class="ae-kpi-meta">
+                <div><span class="ae-meta-label">Drivers:</span> <span id="divergenceDrivers">comfort</span></div>
+                <div><span class="ae-meta-label">Occupants:</span> <span id="divergenceOccupants">u1, u2</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ae-kpi-card" id="kpi-trend">
+            <div class="ae-kpi-header">
+              <h2>Preference Trend</h2>
+              <span class="ae-badge ok" id="trendFlag">stable</span>
+            </div>
+            <div class="ae-kpi-body">
+              <div class="ae-kpi-value" id="trendSlope">-0.002</div>
+              <div class="ae-kpi-meta">
+                <div><span class="ae-meta-label">Window:</span> <span id="trendWindow">30m</span></div>
+                <div><span class="ae-meta-label">Magnitude:</span> <span id="trendMagnitude">0.04</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ae-kpi-card" id="kpi-anomaly">
+            <div class="ae-kpi-header">
+              <h2>Environmental Anomaly</h2>
+              <span class="ae-badge ok" id="anomalyFlag">no</span>
+            </div>
+            <div class="ae-kpi-body">
+              <div class="ae-kpi-value" id="anomalyType">none</div>
+              <div class="ae-kpi-meta">
+                <div><span class="ae-meta-label">Variable:</span> <span id="anomalyVariable">--</span></div>
+                <div><span class="ae-meta-label">Magnitude:</span> <span id="anomalyMagnitude">--</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ae-kpi-card" id="kpi-freshness">
+            <div class="ae-kpi-header">
+              <h2>Freshness & Coverage</h2>
+              <span class="ae-badge info" id="freshnessFlag">fresh</span>
+            </div>
+            <div class="ae-kpi-body">
+              <div class="ae-kpi-value" id="coverageRatio">0.70</div>
+              <div class="ae-kpi-meta">
+                <div><span class="ae-meta-label">Stale occupants:</span> <span id="staleCount">1</span></div>
+                <div><span class="ae-meta-label">Last feedback:</span> <span id="lastFeedbackTime">2026-01-13 11:10</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Feed -->
+        <section class="ae-card ae-events">
+          <header class="ae-card-header">
+            <h2>Detected Events</h2>
+            <div class="ae-card-actions">
+              <button id="refreshEventsBtn" class="ae-btn ae-btn-secondary" type="button">Refresh</button>
+            </div>
+          </header>
+          <div class="ae-card-body">
+            <div class="ae-events-list" id="eventsList">
+              <div class="ae-event">
+                <div class="ae-event-top">
+                  <div class="ae-event-title">Mild feedback divergence detected</div>
+                  <div class="ae-event-time">2026-01-13 11:12</div>
+                </div>
+                <div class="ae-event-desc">Comfort ratings differ across occupants (u1 vs u2).</div>
+                <div class="ae-event-meta">
+                  <span class="ae-badge warn">Severity: medium</span>
+                  <span class="ae-badge info">divergence</span>
+                  <span class="ae-badge info">comfort</span>
+                </div>
+              </div>
+
+              <div class="ae-event">
+                <div class="ae-event-top">
+                  <div class="ae-event-title">No anomaly detected</div>
+                  <div class="ae-event-time">2026-01-13 11:12</div>
+                </div>
+                <div class="ae-event-desc">IEQ remained within thresholds in this window.</div>
+                <div class="ae-event-meta">
+                  <span class="ae-badge ok">Severity: low</span>
+                  <span class="ae-badge info">anomaly</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Context (optional) -->
+        <section class="ae-card ae-context">
+          <header class="ae-card-header">
+            <h2>Context</h2>
+          </header>
+          <div class="ae-card-body">
+            <div class="ae-context-grid">
+              <div class="ae-context-item">
+                <div class="ae-context-label">Current IEQ (latest)</div>
+                <div class="ae-context-value" id="currentIeqText">Temp 72.1°F · RH 40% · VOC 120</div>
+              </div>
+              <div class="ae-context-item">
+                <div class="ae-context-label">Prediction (latest)</div>
+                <div class="ae-context-value" id="predictionText">Pref 0.74</div>
+              </div>
+              <div class="ae-context-item">
+                <div class="ae-context-label">Feedback received (window)</div>
+                <div class="ae-context-value" id="feedbackCountText">5</div>
+              </div>
+              <div class="ae-context-item">
+                <div class="ae-context-label">Simulated feedback (window)</div>
+                <div class="ae-context-value" id="simFeedbackCountText">12</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- DIVERGENCE TAB -->
+    <section class="ae-panel" id="tab-divergence" data-panel="divergence">
+      <div class="ae-two-col">
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Latest Feedback by Occupant</h2>
+          </header>
+          <div class="ae-card-body">
+            <table class="ae-table" id="occupantFeedbackTable">
+              <thead>
+                <tr>
+                  <th>Occupant</th>
+                  <th>Comfort</th>
+                  <th>Health</th>
+                  <th>Emotion</th>
+                  <th>Timestamp</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>u1</td><td>4</td><td>3</td><td>4</td><td>2026-01-13 11:05</td><td>real</td></tr>
+                <tr><td>u2</td><td>2</td><td>3</td><td>3</td><td>2026-01-13 11:07</td><td>real</td></tr>
+                <tr><td>agentA</td><td>3</td><td>3</td><td>3</td><td>2026-01-13 11:08</td><td>sim</td></tr>
+              </tbody>
+            </table>
+            <div class="ae-note">UI preview values are placeholders.</div>
+          </div>
+        </section>
+
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Divergence Breakdown</h2>
+          </header>
+          <div class="ae-card-body">
+            <div class="ae-metrics">
+              <div class="ae-metric">
+                <div class="ae-metric-label">Divergence Score</div>
+                <div class="ae-metric-value" id="divBreakScore">0.22</div>
+              </div>
+              <div class="ae-metric">
+                <div class="ae-metric-label">Label</div>
+                <div class="ae-metric-value" id="divBreakLabel">mild</div>
+              </div>
+              <div class="ae-metric">
+                <div class="ae-metric-label">Method</div>
+                <div class="ae-metric-value" id="divBreakMethod">variance + max pairwise diff</div>
+              </div>
+              <div class="ae-metric">
+                <div class="ae-metric-label">Thresholds</div>
+                <div class="ae-metric-value" id="divBreakThresholds">mild ≥ 0.15, strong ≥ 0.35</div>
+              </div>
+            </div>
+
+            <hr class="ae-hr" />
+
+            <div>
+              <h3 class="ae-h3">Pairwise Disagreement (placeholder)</h3>
+              <div class="ae-placeholder" id="pairwiseMatrix">
+                Pairwise matrix / heatmap will render here.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TREND TAB -->
+    <section class="ae-panel" id="tab-trend" data-panel="trend">
+      <section class="ae-card">
+        <header class="ae-card-header">
+          <h2>Preference-Likelihood Trend</h2>
+        </header>
+        <div class="ae-card-body">
+          <div class="ae-two-col">
+            <div>
+              <h3 class="ae-h3">Trend Chart (placeholder)</h3>
+              <div class="ae-placeholder" id="trendChart">
+                Chart canvas will render here (Chart.js/Plotly).
+              </div>
+            </div>
+            <div>
+              <h3 class="ae-h3">Trend Explanation</h3>
+              <div class="ae-explain">
+                <div><span class="ae-meta-label">Flag:</span> <span id="trendExplainFlag">stable</span></div>
+                <div><span class="ae-meta-label">Window:</span> <span id="trendExplainWindow">30m</span></div>
+                <div><span class="ae-meta-label">Method:</span> <span id="trendExplainMethod">rolling mean + slope</span></div>
+                <div><span class="ae-meta-label">Rule:</span> <span id="trendExplainRule">flag if slope &lt; -0.01 for ≥ 20 min</span></div>
+                <div><span class="ae-meta-label">Notes:</span> <span id="trendExplainNotes">No sustained decline detected in this window.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="ae-hr" />
+
+          <h3 class="ae-h3">Trend Events</h3>
+          <div class="ae-events-list" id="trendEventsList">
+            <div class="ae-empty">No trend events in UI preview.</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ANOMALY TAB -->
+    <section class="ae-panel" id="tab-anomaly" data-panel="anomaly">
+      <div class="ae-two-col">
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Anomaly Events</h2>
+          </header>
+          <div class="ae-card-body">
+            <table class="ae-table" id="anomalyTable">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Variable</th>
+                  <th>Magnitude</th>
+                  <th>Method</th>
+                  <th>Severity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Sensor Context (placeholder)</h2>
+          </header>
+          <div class="ae-card-body">
+            <div class="ae-placeholder" id="anomalyChart">
+              Sensor time-series with highlighted anomaly interval will render here.
+            </div>
+            <div class="ae-note">
+              UI preview mode (no backend).
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- FRESHNESS TAB -->
+    <section class="ae-panel" id="tab-freshness" data-panel="freshness">
+      <div class="ae-two-col">
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Feedback Freshness by Occupant</h2>
+          </header>
+          <div class="ae-card-body">
+            <table class="ae-table" id="freshnessTable">
+              <thead>
+                <tr>
+                  <th>Occupant</th>
+                  <th>Last Feedback</th>
+                  <th>Minutes Since</th>
+                  <th>Stale?</th>
+                  <th>Coverage Window</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>u1</td><td>2026-01-13 11:05</td><td>12</td><td>No</td><td>30m</td></tr>
+                <tr><td>u2</td><td>2026-01-13 09:00</td><td>137</td><td>Yes</td><td>30m</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ae-card">
+          <header class="ae-card-header">
+            <h2>Coverage Timeline (placeholder)</h2>
+          </header>
+          <div class="ae-card-body">
+            <div class="ae-placeholder" id="coverageTimeline">
+              Coverage raster/timeline will render here.
+            </div>
+            <div class="ae-metrics">
+              <div class="ae-metric">
+                <div class="ae-metric-label">Coverage Ratio</div>
+                <div class="ae-metric-value" id="freshCoverageRatio">0.70</div>
+              </div>
+              <div class="ae-metric">
+                <div class="ae-metric-label">Stale Threshold (min)</div>
+                <div class="ae-metric-value" id="staleThresholdMin">120</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- REPLAY TAB -->
+    <section class="ae-panel" id="tab-replay" data-panel="replay">
+      <section class="ae-card">
+        <header class="ae-card-header">
+          <h2>Replay / Scenario Validation</h2>
+        </header>
+        <div class="ae-card-body">
+          <div class="ae-replay-controls">
+            <div class="ae-filter-group">
+              <label class="ae-label" for="scenarioSelect">Scenario</label>
+              <select id="scenarioSelect" class="ae-select">
+                <option value="">Select a scenario</option>
+                <option value="agreement">Agreement</option>
+                <option value="mild_divergence">Mild Divergence</option>
+                <option value="strong_divergence">Strong Divergence</option>
+                <option value="withheld_feedback">Withheld Feedback</option>
+                <option value="anomaly_injection">Anomaly Injection</option>
+              </select>
+            </div>
+
+            <div class="ae-filter-group">
+              <label class="ae-label" for="replaySpeed">Speed</label>
+              <select id="replaySpeed" class="ae-select">
+                <option value="1" selected>1x</option>
+                <option value="2">2x</option>
+                <option value="5">5x</option>
+              </select>
+            </div>
+
+            <div class="ae-filter-group ae-filter-actions">
+              <button id="replayStartBtn" class="ae-btn ae-btn-primary" type="button">Start</button>
+              <button id="replayPauseBtn" class="ae-btn ae-btn-secondary" type="button">Pause</button>
+              <button id="replayResetBtn" class="ae-btn ae-btn-secondary" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="ae-replay-timeline">
+            <label class="ae-label" for="replaySlider">Time</label>
+            <input id="replaySlider" type="range" min="0" max="100" value="0" />
+            <div class="ae-replay-time">
+              <span id="replayTimeStart">--</span>
+              <span id="replayTimeCurrent">--</span>
+              <span id="replayTimeEnd">--</span>
+            </div>
+          </div>
+
+          <hr class="ae-hr" />
+
+          <div class="ae-two-col">
+            <div class="ae-card ae-inner-card">
+              <header class="ae-card-header">
+                <h3 class="ae-h3">Replay State Snapshot</h3>
+              </header>
+              <div class="ae-card-body">
+                <div class="ae-explain">
+                  <div><span class="ae-meta-label">Divergence:</span> <span id="replayDiv">mild</span></div>
+                  <div><span class="ae-meta-label">Trend:</span> <span id="replayTrend">stable</span></div>
+                  <div><span class="ae-meta-label">Anomaly:</span> <span id="replayAnom">none</span></div>
+                  <div><span class="ae-meta-label">Freshness:</span> <span id="replayFresh">fresh</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ae-card ae-inner-card">
+              <header class="ae-card-header">
+                <h3 class="ae-h3">Replay Events</h3>
+              </header>
+              <div class="ae-card-body">
+                <div class="ae-events-list" id="replayEventsList">
+                  <div class="ae-empty">UI preview mode (no replay backend).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="ae-footer">
+    <div>Analytical Engine UI · Static Preview (no backend)</div>
+  </footer>
+
+  <!-- UI-only preview JS: tabs should still work, but no API calls are required -->
+  <script>
+    // Minimal tabs-only JS (no fetch, no functions)
+    (function () {
+      const tabs = Array.from(document.querySelectorAll(".ae-tab"));
+      const panels = Array.from(document.querySelectorAll(".ae-panel"));
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.tab;
+          tabs.forEach((t) => t.classList.toggle("active", t === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.dataset.panel === name));
+        });
+      });
+
+      // Update timestamp label to show the page is responsive
+      const lastUpdated = document.getElementById("lastUpdatedText");
+      if (lastUpdated) lastUpdated.textContent = "Last updated: UI preview";
+    })();
+  </script>
+</body>
+</html>

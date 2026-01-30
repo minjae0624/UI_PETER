@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin · Analytical Engine</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_engine.css') }}">
+
+  <!-- ECharts -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+
+<body>
+
+<header class="ae-header">
+  <div class="ae-header-left">
+    <h1 class="ae-title">Digital Twin Analytical Engine (DTAE)</h1>
+    <p class="ae-subtitle">Designed by Dr. Dobro</p>
+  </div>
+</header>
+
+<!-- ================= FILTER BAR ================= -->
+<section class="ae-filters">
+  <div class="ae-filter-group">
+    <label class="ae-label">Zone</label>
+    <select id="zoneSelect" class="ae-select">
+      <option value="all">All</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group">
+    <label class="ae-label">Time Window</label>
+    <select id="windowSelect" class="ae-select">
+      <option value="15m">15 min</option>
+      <option value="30m">30 min</option>
+      <option value="60m">60 min</option>
+      <option value="6h">6 hours</option>
+      <option value="24h" selected>24 hours</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group ae-filter-actions">
+    <button class="ae-btn ae-btn-primary" id="applyFiltersBtn">Apply</button>
+  </div>
+
+  <div class="ae-filter-status">
+    <span class="ae-status-dot" id="dataHealthDot"></span>
+    <span id="dataHealthText">Waiting for data…</span>
+    <span class="ae-divider">|</span>
+    <span id="lastUpdatedText">--</span>
+  </div>
+</section>
+
+<!-- ================= TABS ================= -->
+<nav class="ae-tabs">
+  <button class="ae-tab active" data-tab="dashboard">Dashboard</button>
+  <button class="ae-tab" data-tab="divergence">Divergence</button>
+  <button class="ae-tab" data-tab="trend">Preference Trend</button>
+  <button class="ae-tab" data-tab="anomaly">Environmental Anomaly</button>
+  <button class="ae-tab" data-tab="freshness">Freshness & Coverage</button>
+</nav>
+
+<main class="ae-main">
+
+<!-- ================= DASHBOARD ================= -->
+<section class="ae-panel active" data-panel="dashboard">
+  <div class="ae-grid">
+
+    <div class="ae-kpis">
+      <div class="ae-kpi-card">
+        <h2>Divergence</h2>
+        <div class="ae-kpi-value" id="divergenceScore">--</div>
+        <span class="ae-badge" id="divergenceLabel">--</span>
+      </div>
+
+      <div class="ae-kpi-card">
+        <h2>Preference Trend</h2>
+        <div class="ae-kpi-value" id="trendFlag">--</div>
+      </div>
+
+      <div class="ae-kpi-card">
+        <h2>Environmental Anomaly</h2>
+        <div class="ae-kpi-value" id="anomalyFlag">--</div>
+      </div>
+
+      <div class="ae-kpi-card">
+        <h2>Feedback Reliability</h2>
+        <div class="ae-kpi-value" id="freshnessFlag">--</div>
+      </div>
+
+      <div class="ae-kpi-card">
+        <h2>Average Feedback Levels</h2>
+        <div class="ae-kpi-multi">
+          <div>Comfort: <span id="avgComfort">--</span> <span id="trendComfort">→</span></div>
+          <div>Health: <span id="avgHealth">--</span> <span id="trendHealth">→</span></div>
+          <div>Emotion: <span id="avgEmotion">--</span> <span id="trendEmotion">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="ae-card ae-context">
+      <header class="ae-card-header">
+        <h2>Current Indoor Environmental Condition</h2>
+      </header>
+      <div class="ae-card-body">
+        <div class="ae-context-grid" id="currentIEQGrid"></div>
+      </div>
+    </section>
+
+    <section class="ae-card">
+      <header class="ae-card-header">
+        <h2>Indoor Environmental Trends</h2>
+      </header>
+      <div class="ae-card-body">
+        <div class="ae-chart-grid">
+          <div id="chart-temp" class="ae-chart"></div>
+          <div id="chart-humidity" class="ae-chart"></div>
+          <div id="chart-pm25" class="ae-chart"></div>
+          <div id="chart-voc" class="ae-chart"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ================= DIVERGENCE ================= -->
+<section class="ae-panel" data-panel="divergence">
+  <div class="ae-two-col">
+
+    <section class="ae-card">
+      <header class="ae-card-header">
+        <h2>Latest Real Occupant Feedback</h2>
+      </header>
+      <div class="ae-card-body">
+        <table class="ae-table" id="occupantFeedbackTable">
+          <thead>
+            <tr>
+              <th>Occupant</th>
+              <th>Comfort</th>
+              <th>Health</th>
+              <th>Emotion</th>
+              <th>Timestamp</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ae-card">
+      <header class="ae-card-header">
+        <h2>Latest Simulated Agent Feedback</h2>
+      </header>
+      <div class="ae-card-body">
+        <table class="ae-table" id="simulatedFeedbackTable">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Comfort</th>
+              <th>Health</th>
+              <th>Emotion</th>
+              <th>Timestamp</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="ae-card" style="margin-top:16px;">
+    <header class="ae-card-header">
+      <h2>Divergence Breakdown (24h Evaluation)</h2>
+    </header>
+    <div class="ae-card-body">
+      <div class="ae-metric-value" id="divBreakScore">--</div>
+    </div>
+  </section>
+</section>
+
+<!-- ================= PREFERENCE TREND ================= -->
+<section class="ae-panel" data-panel="trend">
+
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2>Preference Likelihood Trend</h2>
+    </header>
+
+    <div class="ae-card-body">
+      <p class="ae-note">
+        This view shows the predicted likelihood that current indoor environmental
+        conditions are preferred by occupants, tracked over time.
+      </p>
+
+      <div id="preferenceTrendChart" class="ae-chart"></div>
+
+      <div class="ae-metrics" style="margin-top:16px;">
+        <div class="ae-metric">
+          <div class="ae-metric-label">Trend Status</div>
+          <div class="ae-metric-value" id="preferenceTrendFlag">--</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</section>
+
+<!-- ================= ENVIRONMENTAL ANOMALY ================= -->
+<section class="ae-panel" data-panel="anomaly">
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2>Environmental Anomaly Overview</h2>
+    </header>
+    <div class="ae-card-body">
+      <div id="anomalySummary"></div>
+    </div>
+  </section>
+
+  <section class="ae-card" style="margin-top:16px;">
+    <header class="ae-card-header">
+      <h2>Detected Anomaly Events</h2>
+    </header>
+    <div class="ae-card-body">
+      <table class="ae-table" id="anomalyTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Variable</th>
+            <th>Magnitude</th>
+            <th>Method</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<!-- ================= FRESHNESS ================= -->
+<section class="ae-panel" data-panel="freshness">
+  <div class="ae-two-col">
+
+    <section class="ae-card">
+      <header class="ae-card-header">
+        <h2>Feedback Freshness by Actor</h2>
+      </header>
+      <div class="ae-card-body">
+        <table class="ae-table" id="freshnessTable">
+          <thead>
+            <tr>
+              <th>Actor</th>
+              <th>Minutes Since</th>
+              <th>Stale?</th>
+              <th>Coverage</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ae-card">
+      <header class="ae-card-header">
+        <h2>Coverage Summary</h2>
+      </header>
+      <div class="ae-card-body">
+        <div class="ae-metrics">
+          <div class="ae-metric">
+            <div class="ae-metric-label">Coverage Ratio</div>
+            <div class="ae-metric-value" id="freshCoverageRatio">--</div>
+          </div>
+          <div class="ae-metric">
+            <div class="ae-metric-label">Stale Threshold (min)</div>
+            <div class="ae-metric-value" id="staleThresholdMin">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+</main>
+
+<footer class="ae-footer">
+  Analytical Engine · Live Deployment
+</footer>
+
+<script src="{{ url_for('static', filename='js/analytics_engine.js') }}"></script>
+
+</body>
+</html>

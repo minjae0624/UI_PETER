@@ -1,0 +1,710 @@
+/* =========================================================
+   Human-Centered Digital Twin Analytical Engine (HC-DTAE)
+   Compact Tesla-Inspired Analytics UI
+   ========================================================= */
+
+/* =========================
+   Design Tokens
+========================= */
+:root {
+  --bg-main: #ffffff;
+  --bg-soft: #f6f6f7;
+  --bg-panel: #f2f2f3;
+
+  --text-main: #111111;
+  --text-muted: #6e6e73;
+
+  --border-light: rgba(0, 0, 0, 0.06);
+
+  --accent: #111111;
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+
+/* =========================
+   Base
+========================= */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+html {
+  font-size: 18px; /* default is 16px */
+}
+
+body {
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont,
+               "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================
+   Header (Compact Centered)
+========================= */
+.ae-header {
+  padding: 36px 48px 28px 48px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: center;
+}
+
+.ae-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.ae-subtitle {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.ae-muted {
+  color: var(--text-muted);
+}
+
+/* =========================
+   Navigation Tabs (Compact)
+========================= */
+.ae-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  padding: 20px 48px 10px 48px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ae-tab {
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: #000;
+  cursor: pointer;
+  position: relative;
+  padding-bottom: 10px;
+  transition: transform .2s var(--ease), opacity .2s var(--ease);
+}
+
+.ae-tab:hover {
+  transform: translateY(-1px);
+  opacity: 0.85;
+}
+
+.ae-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--accent);
+  transition: width .25s var(--ease);
+}
+
+.ae-tab.active::after,
+.ae-tab:hover::after {
+  width: 100%;
+}
+
+/* =========================
+   Main Layout (Compact)
+========================= */
+.ae-main {
+  padding: 32px 48px;
+  background: linear-gradient(
+    to bottom,
+    #ffffff 0%,
+    #f6f6f7 100%
+  );
+}
+
+.ae-panel {
+  display: none;
+}
+
+.ae-panel.active {
+  display: block;
+  animation: panelEnter .35s var(--ease);
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================
+   KPI / Summary Grid
+========================= */
+.ae-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px;
+}
+
+.ae-kpi-card {
+  background: var(--bg-panel);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  cursor: pointer;
+}
+
+.ae-kpi-card h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ae-kpi-value {
+  margin-top: 10px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* =========================
+   Cards / Sections
+========================= */
+.ae-card {
+  margin-top: 20px;
+  background: var(--bg-panel);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  cursor: pointer;
+}
+
+.ae-card-header h2 {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.ae-card-body {
+  margin-top: 10px;
+}
+
+/* =========================
+   Context (IEQ Snapshot)
+========================= */
+.ae-context-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.ae-context-item {
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.ae-context-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ae-context-value {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* =========================
+   Tables (Compact)
+========================= */
+.ae-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.ae-table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ae-table tbody td {
+  font-size: 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ae-table tbody tr {
+  transition: background .2s var(--ease);
+}
+
+.ae-table tbody tr:hover {
+  background: #f1f1f2;
+}
+
+/* =========================
+   Charts (Compact)
+========================= */
+.ae-chart {
+  width: 100%;
+  height: 220px;
+}
+
+/* =========================
+   Hover Interaction (Soft, Rounded)
+========================= */
+.ae-kpi-card,
+.ae-card,
+.ae-context-item,
+.ae-chart {
+  transition:
+    transform .25s var(--ease),
+    box-shadow .25s var(--ease),
+    background-color .25s var(--ease);
+}
+
+.ae-kpi-card:hover,
+.ae-card:hover,
+.ae-context-item:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.08),
+    0 2px 6px rgba(0,0,0,0.04);
+}
+
+.ae-chart:hover {
+  box-shadow:
+    0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* =========================
+   Footer
+========================= */
+.ae-footer {
+  margin-top: 80px;
+  padding: 28px 48px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-light);
+}
+
+/* =========================
+   Environmental Anomaly Overview
+========================= */
+
+/* Grid spacing for anomaly tiles */
+.ae-anomaly-grid {
+  gap: 24px;
+}
+
+/* Base anomaly tile (inherits ae-kpi-card) */
+.ae-anomaly-overview .ae-kpi-card {
+  border-radius: 14px;
+  padding: 18px 20px;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background-color 0.25s var(--ease);
+}
+
+/* Hover feel: soft lift, not boxy */
+.ae-anomaly-overview .ae-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.08),
+    0 2px 6px rgba(0,0,0,0.04);
+}
+
+/* Variable name */
+.ae-anomaly-overview .ae-kpi-card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* Status line */
+.ae-anomaly-status {
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+/* Dominant anomaly emphasis */
+.ae-anomaly-dominant {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* Diagnostic details */
+.ae-anomaly-details {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* =========================
+   Severity Cues (Subtle)
+========================= */
+
+/* Calm – neutral, cool */
+.ae-anomaly-calm {
+  background: #f3f6f3;
+}
+
+/* Caution – warm but soft */
+.ae-anomaly-caution {
+  background: #fff7e6;
+}
+
+/* Concerning – muted red, not alarming */
+.ae-anomaly-concerning {
+  background: #fdecea;
+}
+
+/* ---------------------------------------------
+   Feedback Anomaly – Hover Preview
+--------------------------------------------- */
+
+.ae-feedback-preview {
+  margin-top: 10px;
+  padding: 10px 12px;
+
+  background: #f7f7f7;
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+
+  transform: translateY(-4px);
+  transition:
+    opacity 0.25s ease,
+    max-height 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* =========================================================
+   Divergence Tiles (FINAL REQUIRED STYLES)
+   ========================================================= */
+
+.ae-divergence-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.ae-divergence-tile {
+  background: #fafafa;
+  padding: 14px 16px;
+  border-radius: 12px;
+
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.05);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.ae-divergence-tile:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 10px 22px rgba(0,0,0,0.10);
+}
+
+.ae-divergence-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* Metrics layout */
+.ae-divergence-metrics {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.ae-divergence-metrics span {
+  color: #666;
+  margin-right: 6px;
+}
+
+.ae-divergence-meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #666;
+}
+
+.ae-divergence-confidence {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #888;
+  font-style: italic;
+}
+
+/* Severity accents */
+.ae-divergence-good {
+  border-left: 4px solid #4caf50;
+}
+
+.ae-divergence-caution {
+  border-left: 4px solid #ff9800;
+}
+
+.ae-divergence-strong {
+  border-left: 4px solid #f44336;
+}
+
+.ae-divergence-muted {
+  opacity: 0.6;
+}
+
+/* =========================
+   Freshness & Coverage
+========================= */
+
+/* Wrapper for each time window */
+.ae-freshness-block {
+  padding: 12px 0;
+}
+
+/* Title: Last 1 Hour / Last 24 Hours */
+.ae-freshness-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #111;
+}
+
+/* Horizontal bar */
+.ae-freshness-row {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f7f7f8;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Each metric chunk */
+.ae-freshness-row span {
+  white-space: nowrap;
+}
+
+/* Reliability emphasis */
+.ae-freshness-row strong {
+  font-weight: 600;
+}
+
+/* Severity cues (subtle, not loud) */
+.ae-good {
+  border-left: 4px solid #2ecc71;   /* calm green */
+}
+
+.ae-moderate {
+  border-left: 4px solid #f1c40f;   /* caution amber */
+}
+
+.ae-poor {
+  border-left: 4px solid #e74c3c;   /* concerning red */
+}
+
+/* Muted fallback */
+.ae-muted {
+  color: #888;
+}
+
+/* Optional: hover feedback (very subtle) */
+.ae-freshness-row:hover {
+  background: #f0f0f2;
+}
+
+/* =========================================================
+   DASHBOARD — SUMMARY & FEEDBACK VISUALS
+   ========================================================= */
+
+/* ---------- Dashboard summary boxes (1h / 24h) ---------- */
+.ae-dashboard-box {
+  background: #f7f7f7;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ae-dashboard-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+}
+
+.ae-dashboard-box-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6e6e73;
+}
+
+.ae-dashboard-box-status {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ae-dashboard-box-value {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ae-dashboard-box-desc {
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+/* ---------- Severity coloring ---------- */
+.ae-dashboard-box.ae-good {
+  background: #eef7f1;
+}
+
+.ae-dashboard-box.ae-caution {
+  background: #fff7e6;
+}
+
+.ae-dashboard-box.ae-poor {
+  background: #fdeeee;
+}
+
+.ae-dashboard-box.ae-muted {
+  background: #f2f2f2;
+}
+
+/* =========================================================
+   CURRENT ENVIRONMENTAL CONTEXT
+   ========================================================= */
+
+.ae-env-block {
+  margin-top: 12px;
+}
+
+.ae-env-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ae-env-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.ae-env-row > div {
+  background: #fafafa;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   AVERAGE FEEDBACK SUMMARY (REAL vs SIMULATED)
+   ========================================================= */
+
+.ae-feedback-dual {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ae-feedback-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ae-feedback-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.ae-feedback-summary-box {
+  background: #fafafa;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ae-feedback-summary-box strong {
+  font-size: 14px;
+}
+
+.ae-feedback-summary-box em {
+  font-style: normal;
+  color: #6e6e73;
+}
+
+.ae-feedback-summary-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+/* =========================================================
+   INDOOR ENVIRONMENTAL TRENDS (DASHBOARD)
+   ========================================================= */
+
+.ae-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.ae-chart {
+  background: #fafafa;
+  border-radius: 14px;
+  padding: 6px;
+}
+
+/* =========================================================
+   RESPONSIVE TWEAKS
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .ae-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ae-feedback-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ae-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}

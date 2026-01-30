@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin · Analytical Engine</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_engine.css') }}">
+</head>
+
+<body>
+<header class="ae-header">
+  <div class="ae-header-left">
+    <h1 class="ae-title">Analytical Engine</h1>
+    <p class="ae-subtitle">Digital Twin Evaluation Environment</p>
+  </div>
+</header>
+
+<section class="ae-filters">
+  <div class="ae-filter-group">
+    <label class="ae-label">Zone</label>
+    <select id="zoneSelect" class="ae-select">
+      <option value="all">All</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group">
+    <label class="ae-label">Time Window</label>
+    <select id="windowSelect" class="ae-select">
+      <option value="30m">30 min</option>
+      <option value="60m">60 min</option>
+      <option value="6h">6 hours</option>
+      <option value="24h" selected>24 hours</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group ae-filter-actions">
+    <button class="ae-btn ae-btn-primary" onclick="loadAll()">Apply</button>
+  </div>
+
+  <div class="ae-filter-status">
+    <span id="dataHealthText">Waiting for data…</span>
+    <span class="ae-divider">|</span>
+    <span id="lastUpdatedText">--</span>
+  </div>
+</section>
+
+<nav class="ae-tabs">
+  <button class="ae-tab active" data-tab="dashboard">Dashboard</button>
+  <button class="ae-tab" data-tab="divergence">Divergence</button>
+  <button class="ae-tab" data-tab="trend">Preference Trend</button>
+  <button class="ae-tab" data-tab="anomaly">Anomaly</button>
+  <button class="ae-tab" data-tab="freshness">Freshness</button>
+</nav>
+
+<main class="ae-main">
+
+<!-- DASHBOARD -->
+<section class="ae-panel active" data-panel="dashboard">
+  <div class="ae-kpis">
+    <div class="ae-kpi-card">
+      <h2>Divergence</h2>
+      <div class="ae-kpi-value" id="divergenceScore">--</div>
+      <span class="ae-badge" id="divergenceLabel">--</span>
+    </div>
+
+    <div class="ae-kpi-card">
+      <h2>Preference Trend</h2>
+      <div class="ae-kpi-value" id="trendFlag">--</div>
+    </div>
+
+    <div class="ae-kpi-card">
+      <h2>Anomaly</h2>
+      <div class="ae-kpi-value" id="anomalyFlag">--</div>
+    </div>
+
+    <div class="ae-kpi-card">
+      <h2>Feedback Reliability</h2>
+      <div class="ae-kpi-value" id="freshnessFlag">--</div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVERGENCE -->
+<section class="ae-panel" data-panel="divergence">
+  <pre id="divergenceJSON"></pre>
+</section>
+
+<!-- TREND -->
+<section class="ae-panel" data-panel="trend">
+  <pre id="trendJSON"></pre>
+</section>
+
+<!-- ANOMALY -->
+<section class="ae-panel" data-panel="anomaly">
+  <pre id="anomalyJSON"></pre>
+</section>
+
+<!-- FRESHNESS -->
+<section class="ae-panel" data-panel="freshness">
+  <pre id="freshnessJSON"></pre>
+</section>
+
+</main>
+
+<script>
+/* ---------------- TAB LOGIC ---------------- */
+document.querySelectorAll(".ae-tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".ae-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".ae-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector(`[data-panel="${btn.dataset.tab}"]`).classList.add("active");
+  };
+});
+
+/* ---------------- DATA LOADING ---------------- */
+async function loadAll() {
+  const zone = document.getElementById("zoneSelect").value;
+  const windowVal = document.getElementById("windowSelect").value;
+
+  const base = `/api/analytics`;
+
+  const summary = await fetch(`${base}/summary?zone=${zone}&window=${windowVal}`).then(r => r.json());
+  const divergence = await fetch(`${base}/divergence?zone=${zone}&window=${windowVal}`).then(r => r.json());
+  const trend = await fetch(`${base}/trend?zone=${zone}&window=${windowVal}`).then(r => r.json());
+  const anomaly = await fetch(`${base}/anomaly?zone=${zone}&window=${windowVal}`).then(r => r.json());
+  const freshness = await fetch(`${base}/reliability?zone=${zone}&window=${windowVal}`).then(r => r.json());
+
+  /* Dashboard */
+  document.getElementById("divergenceScore").innerText =
+    summary.divergence?.alpha?.comfort ?? "--";
+  document.getElementById("divergenceLabel").innerText =
+    summary.divergence?.label ?? "--";
+  document.getElementById("trendFlag").innerText =
+    summary.trend?.flag ?? "--";
+  document.getElementById("anomalyFlag").innerText =
+    summary.anomaly?.flag ?? "--";
+  document.getElementById("freshnessFlag").innerText =
+    summary.reliability?.flag ?? "--";
+
+  document.getElementById("lastUpdatedText").innerText =
+    "Updated: " + new Date().toLocaleTimeString();
+
+  /* Debug JSON views */
+  document.getElementById("divergenceJSON").innerText =
+    JSON.stringify(divergence, null, 2);
+  document.getElementById("trendJSON").innerText =
+    JSON.stringify(trend, null, 2);
+  document.getElementById("anomalyJSON").innerText =
+    JSON.stringify(anomaly, null, 2);
+  document.getElementById("freshnessJSON").innerText =
+    JSON.stringify(freshness, null, 2);
+
+  document.getElementById("dataHealthText").innerText = "Data loaded";
+}
+
+/* Auto load once */
+loadAll();
+</script>
+
+</body>
+</html>

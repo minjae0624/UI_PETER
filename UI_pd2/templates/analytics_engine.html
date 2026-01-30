@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin · Analytical Engine</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_engine.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+
+<body>
+
+<header class="ae-header">
+  <div class="ae-header-left">
+    <h1 class="ae-title">Human-Centered Digital Twin Analytical Engine</h1>
+    <p class="ae-subtitle">Dr. Dobro</p>
+  </div>
+</header>
+
+<!-- ================= TABS ================= -->
+<nav class="ae-tabs">
+  <button class="ae-tab active" data-tab="dashboard">Dashboard</button>
+  <button class="ae-tab" data-tab="divergence">Divergence</button>
+  <button class="ae-tab" data-tab="trend">Preference Trend</button>
+  <button class="ae-tab" data-tab="anomaly">Environmental Anomaly</button>
+  <button class="ae-tab" data-tab="feedback-anomaly">Feedback Anomaly</button>
+  <button class="ae-tab" data-tab="freshness">Freshness & Coverage</button>
+</nav>
+
+<main class="ae-main">
+
+<!-- ================= DASHBOARD ================= -->
+<!-- ================= DASHBOARD ================= -->
+<section class="ae-panel active" data-panel="dashboard">
+
+  <!-- ================================================= -->
+  <!-- PAST 1 HOUR SUMMARY -->
+  <!-- ================================================= -->
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2><strong>Past 1 Hour — System Snapshot</strong></h2>
+      <p class="ae-subtle">
+        Short-term system behavior and reliability based on recent observations
+      </p>
+    </header>
+
+    <div class="ae-summary-grid" id="dashboard1h">
+      <!-- JS renders 1h metric boxes here -->
+    </div>
+  </section>
+
+  <!-- ================================================= -->
+  <!-- PAST 24 HOURS SUMMARY -->
+  <!-- ================================================= -->
+  <section class="ae-card" style="margin-top:24px;">
+    <header class="ae-card-header">
+      <h2><strong>Past 24 Hours — Stability & Trends</strong></h2>
+      <p class="ae-subtle">
+        Longer-term patterns and consistency of environmental and human responses
+      </p>
+    </header>
+
+    <div class="ae-summary-grid" id="dashboard24h">
+      <!-- JS renders 24h metric boxes here -->
+    </div>
+  </section>
+
+  <!-- ================================================= -->
+  <!-- CURRENT ENVIRONMENTAL CONTEXT -->
+  <!-- ================================================= -->
+  <section class="ae-card" style="margin-top:32px;">
+    <header class="ae-card-header">
+      <h2><strong>Current Environmental Context</strong></h2>
+      <p class="ae-subtle">
+        Latest observed indoor and outdoor environmental conditions
+      </p>
+    </header>
+
+    <!-- INDOOR ENVIRONMENT -->
+    <div class="ae-env-block">
+      <div class="ae-env-title">Indoor Environment</div>
+      <div class="ae-env-row" id="currentIndoorEnv">
+        <!-- JS injects indoor IEQ variables here (horizontal via CSS) -->
+      </div>
+    </div>
+
+    <!-- OUTDOOR ENVIRONMENT -->
+    <div class="ae-env-block" style="margin-top:16px;">
+      <div class="ae-env-title">Outdoor Environment</div>
+      <div class="ae-env-row" id="currentOutdoorEnv">
+        <!-- JS injects outdoor meteo variables here (horizontal via CSS) -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================= -->
+  <!-- FEEDBACK SUMMARY -->
+  <!-- ================================================= -->
+  <section class="ae-card" style="margin-top:32px;">
+    <header class="ae-card-header">
+      <h2><strong>Average Feedback Summary</strong></h2>
+      <p class="ae-subtle">
+        Aggregated occupant perceptions and short-term directional trends
+      </p>
+    </header>
+  
+    <div class="ae-feedback-dual">
+  
+      <!-- REAL OCCUPANTS -->
+      <div class="ae-feedback-group">
+        <h3 class="ae-feedback-group-title">Real Occupants</h3>
+        <div class="ae-feedback-summary-grid">
+          <div class="ae-feedback-summary-box" id="realComfortBox"></div>
+          <div class="ae-feedback-summary-box" id="realHealthBox"></div>
+          <div class="ae-feedback-summary-box" id="realEmotionBox"></div>
+        </div>
+      </div>
+  
+      <!-- SIMULATED AGENTS -->
+      <div class="ae-feedback-group" style="margin-top:16px;">
+        <h3 class="ae-feedback-group-title">Simulated Agents</h3>
+        <div class="ae-feedback-summary-grid">
+          <div class="ae-feedback-summary-box" id="simComfortBox"></div>
+          <div class="ae-feedback-summary-box" id="simHealthBox"></div>
+          <div class="ae-feedback-summary-box" id="simEmotionBox"></div>
+        </div>
+      </div>
+  
+    </div>
+  </section>
+  
+
+  <!-- ================================================= -->
+  <!-- INDOOR ENVIRONMENTAL TRENDS -->
+  <!-- ================================================= -->
+  <section class="ae-card" style="margin-top:32px;">
+    <header class="ae-card-header">
+      <h2><strong>Indoor Environmental Trends</strong></h2>
+      <p class="ae-subtle">
+        Recent indoor environmental trajectories for contextual awareness
+      </p>
+    </header>
+
+    <div class="ae-card-body">
+      <div class="ae-chart-grid">
+        <div id="chart-temp" class="ae-chart"></div>
+        <div id="chart-humidity" class="ae-chart"></div>
+        <div id="chart-co2" class="ae-chart"></div>
+        <div id="chart-voc" class="ae-chart"></div>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+
+<!-- ================= DIVERGENCE ================= -->
+<section class="ae-panel" data-panel="divergence">
+
+  <!-- ===== DIVERGENCE OVERVIEW ===== -->
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2><strong>Divergence Overview</strong></h2>
+      <p class="ae-subtle">
+        Agreement consistency across real occupants and simulated agents
+      </p>
+    </header>
+
+    <!-- ===== 1h vs 24h COLUMNS ===== -->
+    <div class="ae-two-col" style="margin-top:16px;">
+
+      <!-- ===== RECENT (1 HOUR) ===== -->
+      <div>
+        <h3 class="ae-section-subtitle">Recent Divergence (Last 1 Hour)</h3>
+        <p class="ae-subtle">
+          Short-term agreement under current conditions
+        </p>
+        <div id="divergence1h"></div>
+      </div>
+
+      <!-- ===== HISTORICAL (24 HOURS) ===== -->
+      <div>
+        <h3 class="ae-section-subtitle">Historical Divergence (Last 24 Hours)</h3>
+        <p class="ae-subtle">
+          Stability of agreement patterns across the past day
+        </p>
+        <div id="divergence24h"></div>
+      </div>
+
+    </div>
+
+    <p class="ae-note" style="margin-top:16px;">
+      <strong>Interpretation guide:</strong>
+      Each box represents a different comparison group. Lower agreement indicates
+      divergent perceptions of comfort, health, or emotion.
+    </p>
+  </section>
+
+  <!-- ===== SUPPORTING TABLES ===== -->
+  <section class="ae-card" style="margin-top:24px;">
+    <header class="ae-card-header">
+      <h2><strong>Latest Feedback Samples (24h Context)</strong></h2>
+    </header>
+
+    <div class="ae-two-col" style="margin-top:16px;">
+
+      <section>
+        <h3 class="ae-section-subtitle">Real Occupants</h3>
+        <div style="max-height:360px; overflow-y:auto;">
+          <table class="ae-table" id="occupantFeedbackTable">
+            <thead>
+              <tr>
+                <th>Occupant</th>
+                <th>Comfort</th>
+                <th>Health</th>
+                <th>Emotion</th>
+                <th>Timestamp</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="ae-section-subtitle">Simulated Agents</h3>
+        <div style="max-height:360px; overflow-y:auto;">
+          <table class="ae-table" id="simulatedFeedbackTable">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Comfort</th>
+                <th>Health</th>
+                <th>Emotion</th>
+                <th>Timestamp</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+</section>
+
+<!-- ================= PREFERENCE TREND ================= -->
+<section class="ae-panel" data-panel="trend">
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2><strong>Preference Likelihood Trend</strong></h2>
+    </header>
+    <div class="ae-card-body">
+      <div id="preferenceTrendChart" class="ae-chart"></div>
+      <div id="preferenceTrendMetrics" class="ae-metrics" style="margin-top:16px;"></div>
+    </div>
+  </section>
+</section>
+
+<!-- ================= ENVIRONMENTAL ANOMALY ================= -->
+<section class="ae-panel" data-panel="anomaly">
+
+  <!-- ===== ENVIRONMENTAL ANOMALY OVERVIEW ===== -->
+  <section class="ae-card ae-anomaly-overview">
+    <header class="ae-card-header">
+      <h2><strong>Environmental Anomaly Overview</strong></h2>
+      <p class="ae-subtle">
+        High-level status of indoor environmental variables based on
+        threshold violations, rapid changes, and deviations from expected daily patterns.
+      </p>
+    </header>
+
+    <div class="ae-card-body">
+      <!-- Variable-centric status tiles rendered by JS -->
+      <div id="anomalySummary" class="ae-summary-grid ae-anomaly-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== DETAILED ANOMALY EVENTS (DIAGNOSTIC) ===== -->
+  <section class="ae-card ae-anomaly-events" style="margin-top:24px;">
+    <header class="ae-card-header">
+      <h2><strong>Detected Anomaly Events</strong></h2>
+      <p class="ae-subtle">
+        Detailed list of detected environmental anomalies for inspection and validation.
+      </p>
+      <input
+        type="text"
+        id="anomalySearch"
+        class="ae-input"
+        placeholder="Search by variable, anomaly type, or time…"
+      />
+    </header>
+
+    <div class="ae-card-body" style="max-height:360px; overflow-y:auto;">
+      <table class="ae-table" id="anomalyTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Variable</th>
+            <th>Magnitude</th>
+            <th>Method</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</section>
+
+
+<!-- ================= FEEDBACK ANOMALY ================= -->
+<section class="ae-panel" data-panel="feedback-anomaly">
+
+  <!-- ===== FEEDBACK ANOMALY OVERVIEW ===== -->
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2><strong>Feedback Anomaly Overview</strong></h2>
+      <p class="ae-subtle">
+        Comparison of short-term and longer-term irregularities in occupant feedback
+      </p>
+    </header>
+
+    <!-- ===== 1h vs 24h SUMMARY ===== -->
+    <div class="ae-two-col" style="margin-top:16px;">
+
+      <!-- Recent (1 Hour) -->
+      <section class="ae-card ae-card-sub">
+        <header class="ae-card-header">
+          <h3>Recent Feedback Anomalies (Last 1 Hour)</h3>
+          <p class="ae-subtle">
+            Immediate or emerging irregularities in occupant feedback
+          </p>
+        </header>
+        <div class="ae-card-body">
+          <div id="feedbackAnomaly1h"></div>
+        </div>
+      </section>
+
+      <!-- Historical (24 Hours) -->
+      <section class="ae-card ae-card-sub">
+        <header class="ae-card-header">
+          <h3>Historical Feedback Anomalies (Last 24 Hours)</h3>
+          <p class="ae-subtle">
+            Persistent or recurring feedback patterns over the past day
+          </p>
+        </header>
+        <div class="ae-card-body">
+          <div id="feedbackAnomaly24h"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Explanation -->
+    <p class="ae-note" style="margin-top:16px;">
+      <strong>Interpretation guide:</strong>
+      Sudden feedback shifts indicate rapid changes in individual responses.
+      Disagreement reflects high variance across occupants at the same time.
+      Human–IEQ mismatch flags discomfort reported despite nominal environmental conditions.
+    </p>
+  </section>
+
+  <!-- ===== DETAILED EVENT TABLE ===== -->
+  <section class="ae-card" style="margin-top:24px;">
+    <header class="ae-card-header">
+      <h2><strong>Detected Feedback Anomaly Events</strong></h2>
+      <input
+        type="text"
+        id="feedbackAnomalySearch"
+        class="ae-input"
+        placeholder="Search by actor, type, or time…"
+      />
+    </header>
+
+    <div class="ae-card-body" style="max-height:360px; overflow-y:auto;">
+      <table class="ae-table" id="feedbackAnomalyTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Actor</th>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Dimension</th>
+            <th>Magnitude</th>
+            <th>Method</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</section>
+
+
+<!-- ================= FRESHNESS & COVERAGE ================= -->
+<section class="ae-panel" data-panel="freshness">
+
+  <!-- ===== FRESHNESS & COVERAGE OVERVIEW ===== -->
+  <section class="ae-card">
+    <header class="ae-card-header">
+      <h2><strong>Feedback Freshness & Coverage</strong></h2>
+      <p class="ae-subtle">
+        Reliability and participation of real and simulated feedback across short-term and long-term windows
+      </p>
+    </header>
+
+    <!-- ===== LAST 1 HOUR ===== -->
+    <div class="ae-freshness-block">
+      <div class="ae-freshness-title">Last 1 Hour</div>
+      <div id="freshness1h" class="ae-freshness-bar"></div>
+    </div>
+
+    <!-- ===== LAST 24 HOURS ===== -->
+    <div class="ae-freshness-block" style="margin-top:16px;">
+      <div class="ae-freshness-title">Last 24 Hours</div>
+      <div id="freshness24h" class="ae-freshness-bar"></div>
+    </div>
+
+    <p class="ae-note" style="margin-top:16px;">
+      <strong>How reliability is computed:</strong>
+      Overall reliability is determined by the fraction of IEQ timesteps with feedback
+      and the presence of stale actors.
+      Coverage ratios indicate how consistently real and simulated actors provided feedback
+      within each evaluation window.
+    </p>
+  </section>
+
+  <!-- ===== ACTOR-LEVEL FRESHNESS ===== -->
+  <section class="ae-card" style="margin-top:24px;">
+    <header class="ae-card-header">
+      <h2><strong>Actor-Level Feedback Freshness</strong></h2>
+      <p class="ae-subtle">
+        Detailed view of feedback recency and participation for each actor
+      </p>
+    </header>
+
+    <div class="ae-card-body" style="max-height:360px; overflow-y:auto;">
+      <table class="ae-table" id="freshnessTable">
+        <thead>
+          <tr>
+            <th>Actor</th>
+            <th>Minutes Since Last Feedback</th>
+            <th>Stale?</th>
+            <th>Coverage Ratio</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</section>
+
+</main>
+
+<section class="ae-filters">
+  <div class="ae-filter-group">
+    <label class="ae-label">Zone</label>
+    <select id="zoneSelect" class="ae-select">
+      <option value="all">All</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group">
+    <label class="ae-label">Time Window</label>
+    <select id="windowSelect" class="ae-select">
+      <option value="15m">15 min</option>
+      <option value="30m">30 min</option>
+      <option value="60m">60 min</option>
+      <option value="6h">6 hours</option>
+      <option value="24h" selected>24 hours</option>
+    </select>
+  </div>
+
+  <div class="ae-filter-group ae-filter-actions">
+    <button class="ae-btn ae-btn-primary" id="applyFiltersBtn">Apply</button>
+  </div>
+
+  <div class="ae-filter-status">
+    <span class="ae-status-dot" id="dataHealthDot"></span>
+    <span id="dataHealthText">Waiting for data…</span>
+    <span class="ae-divider">|</span>
+    <span id="lastUpdatedText">--</span>
+  </div>
+</section>
+
+
+<footer class="ae-footer">
+  Designed by Dr. Dobro
+</footer>
+
+<script src="{{ url_for('static', filename='js/analytics_engine.js') }}"></script>
+
+</body>
+</html>
